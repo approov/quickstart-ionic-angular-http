@@ -17,6 +17,8 @@ To follow this guide you should have received an onboarding email for a trial or
 
 Note that the minimum OS requirement for iOS is 13 and for Android the minimum SDK version is 22 (Android 5.1). You cannot use Approov in apps that need to support OS versions older than this.
 
+The Shapes example app in this repo uses Capacitor 8, so it needs iOS 15 or later and Android 7.0 (API level 24) or later.
+
 ## ADDING APPROOV
 
 In order to use Approov you must add the Approov enabled Advanced HTTP package, its `@awesome-cordova-plugins` wrapper and the `Http` connection bridge as follows:
@@ -25,6 +27,30 @@ In order to use Approov you must add the Approov enabled Advanced HTTP package, 
 npm install @approov/cordova-plugin-advanced-http
 npm install @awesome-cordova-plugins/approov-advanced-http
 npm install @approov/ionic-native-http-connection-backend
+```
+
+This guide uses `@approov/cordova-plugin-advanced-http` 3.2.2, `@awesome-cordova-plugins/approov-advanced-http` 9.7.0 and `@approov/ionic-native-http-connection-backend` 10.0.1. The connection backend 10.0.1 asks for version 5 of `@awesome-cordova-plugins/approov-advanced-http`, which has no `HTTP` class, so npm would install a second, older copy for it. Add an `overrides` entry to your `package.json` so the backend uses the same version as your app, as the [Shapes example](https://github.com/approov/quickstart-ionic-angular-http/blob/main/cap-angular-http/package.json) does, then run `npm install` again:
+
+```json
+"overrides": {
+  "@approov/ionic-native-http-connection-backend": {
+    "@awesome-cordova-plugins/approov-advanced-http": "$@awesome-cordova-plugins/approov-advanced-http"
+  }
+}
+```
+
+With Xcode 27, the plugin's iOS code needs two compiler flags because it includes `netinet6/in6.h` directly. Add them to the `post_install` step of your `ios/App/Podfile`, as the [Shapes example](https://github.com/approov/quickstart-ionic-angular-http/blob/main/cap-angular-http/ios/App/Podfile) does:
+
+```ruby
+post_install do |installer|
+  assertDeploymentTarget(installer)
+  installer.pods_project.targets.each do |target|
+    next unless target.name.start_with?('CordovaPlugins')
+    target.build_configurations.each do |config|
+      config.build_settings['OTHER_CFLAGS'] = '$(inherited) -Wno-error=private-header -D__KAME_NETINET_IN_H_INCLUDED_'
+    end
+  end
+end
 ```
 
 Note that for Android the minimum SDK version you can use is 21 (Android 5.0). Please [read this](https://approov.io/docs/latest/approov-usage-documentation/#targeting-android-11-and-above) section of the reference documentation if targeting Android 11 (API level 30) or above.
