@@ -13,9 +13,12 @@ export class AppComponent {
   readonly imageBaseUrl = 'assets/';
   readonly imageExtension = 'png';
   readonly VERSION = 'v3';
-  readonly HELLO_URL = `https://shapes.approov.io/${this.VERSION}/hello`;
+  readonly HELLO_URL = `https://shapes.approov.io/hello`;
   readonly SHAPE_URL = `https://shapes.approov.io/${this.VERSION}/shapes`;
   readonly API_KEY = "yXClypapWNHIifHUWmBIyPFAm";
+
+  // Sent on every request, so the Shapes API can count each quickstart
+  readonly QUICKSTART_ID = 'quickstart-ionic-angular-http';
   private image = 'approov';
   message = 'Tap Hello to Start...';
   imageUrl = this.getImageUrl(this.image);
@@ -26,10 +29,10 @@ export class AppComponent {
   }
 
   onHelloClick(): void {
-    this.httpClient.get(this.HELLO_URL).subscribe({
-      next: (response: { text: string; message: string }) => {
+    this.httpClient.get(this.HELLO_URL, { headers: this.requestHeaders(), responseType: 'text' }).subscribe({
+      next: (response: string) => {
         console.log('Hello Response => ', response);
-        this.message = response.text;
+        this.message = response;
         this.imageUrl = this.getImageUrl('hello');
       },
       error: (errorResponse: HttpErrorResponse) => {
@@ -41,7 +44,7 @@ export class AppComponent {
   }
 
   onShapeClick(): void {
-    this.httpClient.get(this.SHAPE_URL, { headers: { "Api-Key": this.API_KEY } }).subscribe({
+    this.httpClient.get(this.SHAPE_URL, { headers: this.requestHeaders() }).subscribe({
       next: (response: any) => {
         console.log('Shapes Response => ', response);
         this.message = response.status;
@@ -53,6 +56,12 @@ export class AppComponent {
         this.imageUrl = this.getImageUrl('confused');
       }
     });
+  }
+
+  // The headers for both requests. Hello does not need the API key to pass, but
+  // the API uses it to count the first step of the quickstart.
+  requestHeaders(): { [name: string]: string } {
+    return { 'Api-Key': this.API_KEY, 'X-Approov-Quickstart': this.QUICKSTART_ID };
   }
 
   getImageUrl(name: string): string {
