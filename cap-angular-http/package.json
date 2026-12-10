@@ -23,8 +23,8 @@
     "@angular/router": "^17.0.2",
     "@approov/cordova-plugin-advanced-http": "^3.2.1",
     "@approov/ionic-native-http-connection-backend": "^10.0.1",
-    "@awesome-cordova-plugins/approov-advanced-http": "^6.6.0",
-    "@awesome-cordova-plugins/file": "^6.6.0",
+    "@awesome-cordova-plugins/approov-advanced-http": "^9.7.0",
+    "@awesome-cordova-plugins/file": "^9.7.0",
     "@capacitor/android": "5.6.0",
     "@capacitor/app": "5.0.6",
     "@capacitor/core": "5.6.0",
@@ -69,5 +69,10 @@
     "ts-node": "^8.3.0",
     "typescript": "~5.2.2"
   },
-  "description": "Approov Ionic Angular Test App"
+  "description": "Approov Ionic Angular Test App",
+  "overrides": {
+    "@approov/ionic-native-http-connection-backend": {
+      "@awesome-cordova-plugins/approov-advanced-http": "$@awesome-cordova-plugins/approov-advanced-http"
+    }
+  }
 }
