@@ -1,61 +1,70 @@
-import { Component } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { HTTP } from '@awesome-cordova-plugins/approov-advanced-http/ngx';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
+// *** STEP 5: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
+//import { HTTP } from '@awesome-cordova-plugins/approov-advanced-http/ngx';
+import { Platform } from '@ionic/angular';
+import { TIMEOUT_SECONDS } from '../shapes/outcome.js';
+import { mountScreen } from '../shapes/screen.js';
 
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
-  styleUrls: ['app.component.scss'],
 })
 
-export class AppComponent {
-  private http: HTTP = new HTTP();
-  readonly imageBaseUrl = 'assets/';
-  readonly imageExtension = 'png';
-  readonly VERSION = 'v3';
-  readonly HELLO_URL = `https://shapes.approov.io/${this.VERSION}/hello`;
+export class AppComponent implements AfterViewInit, OnDestroy {
+  // *** STEP 5: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
+  //private http: HTTP = new HTTP();
+
+  // STEP 7: change v1 to v3. STEP 8: change back to v1.
+  readonly VERSION = 'v1';
+  readonly HELLO_URL = `https://shapes.approov.io/hello`;
   readonly SHAPE_URL = `https://shapes.approov.io/${this.VERSION}/shapes`;
+  // STEP 8: replace the API key with shapes_api_key_placeholder
   readonly API_KEY = "yXClypapWNHIifHUWmBIyPFAm";
-  private image = 'approov';
-  message = 'Tap Hello to Start...';
-  imageUrl = this.getImageUrl(this.image);
 
-  constructor(private httpClient: HttpClient) {
-    // PROVIDE THE CONFIGURATION STRING BELOW
-    this.http.approovInitialize("<enter-your-config-string-here>");
+  // Sent on every request, so the Shapes API can count each quickstart
+  readonly QUICKSTART_ID = 'quickstart-ionic-angular-http';
+
+  // The screen is drawn in src/shapes, inside this element
+  @ViewChild('shapesHost') shapesHost!: ElementRef<HTMLElement>;
+  private unmountScreen = () => {};
+
+  constructor(private httpClient: HttpClient, private platform: Platform) {
+    // *** STEP 5: UNCOMMENT THE LINES BELOW AND ADD YOUR CONFIG STRING ***
+    //this.http.approovInitialize("<enter-your-config-string-here>");
+    //this.platform.ready().then(() => this.http.setRequestTimeout(TIMEOUT_SECONDS));
+
+    // *** STEP 8: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
+    //this.http.approovAddSubstitutionHeader("Api-Key", "");
   }
 
-  onHelloClick(): void {
-    this.httpClient.get(this.HELLO_URL).subscribe({
-      next: (response: { text: string; message: string }) => {
-        console.log('Hello Response => ', response);
-        this.message = response.text;
-        this.imageUrl = this.getImageUrl('hello');
-      },
-      error: (errorResponse: HttpErrorResponse) => {
-        console.log('Hello API Error Response ', errorResponse);
-        this.message = `Error: ${errorResponse.status}, Message: ${errorResponse.statusText}`;
-        this.imageUrl = this.getImageUrl('confused');
-      }
+  ngAfterViewInit(): void {
+    // the screen calls sendRequest for each tap
+    this.unmountScreen = mountScreen(this.shapesHost.nativeElement, {
+      subtitle: 'Ionic Angular · HttpClient',
+      helloUrl: this.HELLO_URL,
+      shapesUrl: this.SHAPE_URL,
+      send: this.sendRequest,
     });
   }
 
-  onShapeClick(): void {
-    this.httpClient.get(this.SHAPE_URL, { headers: { "Api-Key": this.API_KEY } }).subscribe({
-      next: (response: any) => {
-        console.log('Shapes Response => ', response);
-        this.message = response.status;
-        this.imageUrl = this.getImageUrl(response.shape.toLowerCase());
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log('Shapes API Error Response => ', err);
-        this.message = `Error: ${err.status}, Message: ${err.statusText}`;
-        this.imageUrl = this.getImageUrl('confused');
-      }
-    });
+  ngOnDestroy(): void {
+    this.unmountScreen();
   }
 
-  getImageUrl(name: string): string {
-    return `${this.imageBaseUrl}${name}.${this.imageExtension}`;
+  // Sends one GET request with HttpClient and reads the body as text whatever
+  // the status. done gets the HttpResponse or HttpErrorResponse. Returns a
+  // function that cancels the request.
+  sendRequest = (url: string, done: (result: HttpResponse<string> | HttpErrorResponse) => void) => {
+    const request = this.httpClient
+      .get(url, { headers: this.requestHeaders(), observe: 'response', responseType: 'text' })
+      .subscribe({ next: done, error: done });
+    return () => request.unsubscribe();
+  };
+
+  // The headers for both requests. Hello does not need the API key to pass, but
+  // the API uses it to count the first step of the quickstart.
+  requestHeaders(): { [name: string]: string } {
+    return { 'Api-Key': this.API_KEY, 'X-Approov-Quickstart': this.QUICKSTART_ID };
   }
 }
