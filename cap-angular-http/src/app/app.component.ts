@@ -1,6 +1,7 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
-import { HTTP } from '@awesome-cordova-plugins/approov-advanced-http/ngx';
+// *** STEP 5: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
+//import { HTTP } from '@awesome-cordova-plugins/approov-advanced-http/ngx';
 import { Platform } from '@ionic/angular';
 import { TIMEOUT_SECONDS } from '../shapes/outcome.js';
 import { mountScreen } from '../shapes/screen.js';
@@ -10,11 +11,15 @@ import { mountScreen } from '../shapes/screen.js';
   templateUrl: 'app.component.html',
 })
 
-export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
-  private http: HTTP = new HTTP();
-  readonly VERSION = 'v3';
+export class AppComponent implements AfterViewInit, OnDestroy {
+  // *** STEP 5: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
+  //private http: HTTP = new HTTP();
+
+  // STEP 7: change v1 to v3. STEP 8: change back to v1.
+  readonly VERSION = 'v1';
   readonly HELLO_URL = `https://shapes.approov.io/hello`;
   readonly SHAPE_URL = `https://shapes.approov.io/${this.VERSION}/shapes`;
+  // STEP 8: replace the API key with shapes_api_key_placeholder
   readonly API_KEY = "yXClypapWNHIifHUWmBIyPFAm";
 
   // Sent on every request, so the Shapes API can count each quickstart
@@ -25,14 +30,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private unmountScreen = () => {};
 
   constructor(private httpClient: HttpClient, private platform: Platform) {
-    // PROVIDE THE CONFIGURATION STRING BELOW
-    this.http.approovInitialize("<enter-your-config-string-here>");
-  }
+    // *** STEP 5: UNCOMMENT THE LINES BELOW AND ADD YOUR CONFIG STRING ***
+    //this.http.approovInitialize("<enter-your-config-string-here>");
+    //this.platform.ready().then(() => this.http.setRequestTimeout(TIMEOUT_SECONDS));
 
-  ngOnInit(): void {
-    // The app gives up on each request after 15 seconds. The plugin stops
-    // its own request then too.
-    this.platform.ready().then(() => this.http.setRequestTimeout(TIMEOUT_SECONDS));
+    // *** STEP 8: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
+    //this.http.approovAddSubstitutionHeader("Api-Key", "");
   }
 
   ngAfterViewInit(): void {
