@@ -94,14 +94,14 @@ Open the Xcode project with `ionic cap open ios`. In **Signing & Capabilities**,
 
 ### Add the Approov packages
 
-First, in `cap-angular-http/package.json`, add this `overrides` block at the top level, after `devDependencies`:
+First, in `cap-angular-http/package.json`, add this `overrides` block between the `devDependencies` block and the `"description"` line:
 
 ```json
   "overrides": {
     "@approov/ionic-native-http-connection-backend": {
       "@awesome-cordova-plugins/approov-advanced-http": "$@awesome-cordova-plugins/approov-advanced-http"
     }
-  }
+  },
 ```
 
 Then, in the `cap-angular-http` folder, add the packages:
